@@ -45,3 +45,21 @@ class SLIPConfig(PretrainedConfig):
             "patch_size": None,
             "channel_attn_type": "all_attn",
         }
+
+
+class SensorEncoderConfig(PretrainedConfig):
+    model_type = "slip_sensor_encoder"
+
+    def __init__(self, sensor_encoder=None, **kwargs):
+        super().__init__(**kwargs)
+        self.sensor_encoder = sensor_encoder or {
+            "embed_dim": 768,
+            "num_heads": 12,
+            "mlp_ratio": 4,
+            "depth": 12,
+            "dropout_rate": 0.1,
+            "learnable_pos_emb": False,
+            "max_position_embeddings": 4880,
+            "patch_size": None,
+            "channel_attn_type": "all_attn",
+        }
