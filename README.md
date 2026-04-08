@@ -84,6 +84,35 @@ python -c "from transformers import AutoModel; print('transformers OK')"
 python -c "from datasets import load_dataset; print('datasets OK')"
 ```
 
+## Save/Load sensor encoder only (HuggingFace style)
+
+```python
+from configuration_slip import SensorEncoderConfig
+from modeling_slip import SensorEncoderModel
+
+# Build wrapper model
+cfg = SensorEncoderConfig(sensor_encoder={
+    "embed_dim": 768,
+    "num_heads": 12,
+    "mlp_ratio": 4,
+    "depth": 12,
+    "dropout_rate": 0.1,
+    "learnable_pos_emb": False,
+    "max_position_embeddings": 4880,
+    "patch_size": None,
+    "channel_attn_type": "all_attn",
+})
+sensor_model = SensorEncoderModel(cfg)
+
+# If you already have a full SLIPModel checkpoint loaded:
+# sensor_model.sensor_encoder.load_state_dict(full_model.sensor_encoder.state_dict())
+
+sensor_model.save_pretrained("ckpt/sensor_encoder")
+
+# Later
+sensor_model = SensorEncoderModel.from_pretrained("ckpt/sensor_encoder")
+```
+
 ## Project Structure
 
 ```

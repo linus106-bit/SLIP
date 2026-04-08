@@ -22,7 +22,7 @@ from typing import Optional, Tuple, List
 from einops import rearrange, repeat, reduce
 from transformers import AutoConfig, AutoModelForCausalLM, PreTrainedModel
 from transformers.activations import ACT2FN
-from configuration_slip import SLIPConfig
+from configuration_slip import SLIPConfig, SensorEncoderConfig
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -384,6 +384,34 @@ class SensorTransformerModel(nn.Module):
         for sample_masks in attn_mask_list:
             collapsed.append(torch.stack([(m.sum(dim=-1) > 0).to(m.dtype) for m in sample_masks], dim=0))
         return torch.stack(collapsed, dim=0)
+
+
+class SensorEncoderPreTrainedModel(PreTrainedModel):
+    config_class = SensorEncoderConfig
+    base_model_prefix = "sensor_encoder"
+    supports_gradient_checkpointing = False
+
+
+class SensorEncoderModel(SensorEncoderPreTrainedModel):
+    """
+    HuggingFace-compatible wrapper for saving/loading only the sensor encoder.
+
+    Example:
+        model = SensorEncoderModel.from_pretrained("./sensor_encoder_ckpt")
+        outputs = model(input_ids, attention_mask, time_index)
+    """
+
+    def __init__(self, config: SensorEncoderConfig):
+        super().__init__(config)
+        self.sensor_encoder = SensorTransformerModel(**config.sensor_encoder)
+
+    def forward(self, input_ids, attention_mask, time_index):
+        hidden_states, attn_mask = self.sensor_encoder(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            time_index=time_index,
+        )
+        return {"last_hidden_state": hidden_states, "attention_mask": attn_mask}
 
 
 # ═══════════════════════════════════════════════════════════════
